@@ -1,4 +1,4 @@
-# Meeting Minutes: Retrieval-Augmented Generation (Medical Domain)
+# Meeting : Retrieval-Augmented Generation (Medical Domain)
 
 **Date:** February 3, 2026  
 **Time:** 20:30 – 21:30  
