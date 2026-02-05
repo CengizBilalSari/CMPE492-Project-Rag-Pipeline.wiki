@@ -6,7 +6,7 @@
 
 ---
 
-## 👥 Attendees
+##  Attendees
 * Cengiz Bilal Sarı
 * Bahri Atay Özgövde
 * Yüksel Eren Şen
@@ -20,7 +20,7 @@
 
 ---
 
-## 📋Literature Review Assignments
+## Literature Review Assignments
 Each stakeholder has been assigned a specific article/framework to review for domain alignment:
 
 | Owner | Assigned Topic / Paper |
@@ -38,4 +38,6 @@ Each stakeholder has been assigned a specific article/framework to review for do
 
 * **Burak:** Review the [NeurIPS 2024 Paper on Evaluation Benchmarks](https://proceedings.neurips.cc/paper_files/paper/2024/file/e607b1419e9ae7cd5cb5b5bb60c2ad5c-Paper-Datasets_and_Benchmarks_Track.pdf).
 * **Cengiz:** Analyze the Microsoft GraphRAG evaluation tool.
+* **Eren:** Analyze the ragas and deepeval from the code repo and the Internet.
+
 * **All Members:** Examine additional experiment tracking and evaluation tools.
