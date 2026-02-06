@@ -6,7 +6,7 @@
 
 
 ## ✍️ Meeting Notes
-  - [Meeting 1 - (14.02.2025)          ](Meeting-1-of-352)
+  - [Meeting 2 - (03.02.2026)          ](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Meeting-Notes%E2%80%90-2)
 
 
 
