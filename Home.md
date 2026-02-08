@@ -4,3 +4,4 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 
 ## Medical
 - [Harvard Dataset for Prime KG](Harvard-Dataset-for-Prime-KG)
+- [Microsoft GraphRAG](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Microsoft-GraphRAG)
