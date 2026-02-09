@@ -6,5 +6,7 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Harvard Dataset for Prime KG](Harvard-Dataset-for-Prime-KG)
 
 
-## GraphRAG
+## RAG System
 - [Microsoft GraphRAG](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Microsoft-GraphRAG)
+- [Evaluation Framework](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Evaluation-Framework)
+
