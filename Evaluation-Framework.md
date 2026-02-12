@@ -1,6 +1,6 @@
 # RAG Evaluation Pipeline — Technical Documentation
 
-## 1. Overview
+##  Overview
 
 This evaluation framework provides an end-to-end pipeline for measuring the quality of a Retrieval-Augmented Generation (RAG) system. It operates in **two distinct phases**:
 
@@ -36,7 +36,7 @@ Both phases log their outputs (parameters, tables, metrics) to **Comet ML** for 
 
 ---
 
-## 2. Project Structure
+##  Project Structure
 
 ```
 evaluation_framework/
@@ -68,43 +68,17 @@ evaluation_framework/
 
 ---
 
-## 3. Phase 1 — Question-Answer Generation
+##  Phase 1 — Question-Answer Generation
 
-### 3.1 Goal
+### Goal
 
 Generate a diverse, high-quality library of question-answer pairs from a source document. These Q&A pairs serve as the **ground-truth benchmark** for evaluating the RAG system.
-
-### 3.2 Pipeline Steps
-
-```
-Source Document ──► Document Loader ──► Text Splitter ──► Question Generator ──► CSV + Comet
-```
-
-**Step 1 — Document Loading** (`loaders/registry.py`)
-
-The `LoaderRegistry` selects the appropriate loader based on file extension:
-
-| Extension | Loader | Library |
-|-----------|--------|---------|
-| `.txt`, `.md` | `TxtLoader` | Built-in Python |
-| `.pdf` | `PdfLoader` | PyMuPDF (`fitz`) |
-| `.docx` | `DocxLoader` | `python-docx` |
-
-**Step 2 — Text Splitting** (`splitters/splitters.py`)
-
-The loaded text is split into manageable chunks. Three strategies are available:
-
-| Splitter Type | Class | Description |
-|---------------|-------|-------------|
-| `token` | `TokenSplitter` | Splits by token count (via `tiktoken`) |
-| `char` | `CharSplitter` | Splits by character count |
-| `sentence` | `SentenceSplitter` | Splits at sentence boundaries using recursive separators |
 
 Configurable parameters:
 - `chunk_size` — maximum size of each chunk (default: 300 tokens)
 - `chunk_overlap` — overlap between consecutive chunks (default: 50 tokens)
 
-**Step 3 — LLM-Powered Question Generation** (`core/generator.py`)
+### **LLM-Powered Question Generation** (`core/generator.py`)
 
 For each chunk, the `QuestionLibraryGenerator` makes **two LLM calls**:
 
@@ -119,7 +93,7 @@ For each chunk, the `QuestionLibraryGenerator` makes **two LLM calls**:
      - **Local Direct** — Questions connecting 2–3 specific entities or sections
      - **One Fact** — A pinpoint lookup of a single, specific detail
 
-### 3.3 Configuration (`PipelineConfig`)
+###  Configuration (`PipelineConfig`)
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -133,7 +107,7 @@ For each chunk, the `QuestionLibraryGenerator` makes **two LLM calls**:
 | `qas_m` | 2 | Number of Q&A pairs per task |
 | `output_csv_path` | `"qa_library.csv"` | Output file path |
 
-### 3.4 Output Format — `qa_library.csv`
+### Output Format — `qa_library.csv`
 
 | Column | Description |
 |--------|-------------|
@@ -148,7 +122,7 @@ For each chunk, the `QuestionLibraryGenerator` makes **two LLM calls**:
 | `file_path` | Path to the source document |
 | `retrieved_contexts` | JSON array (empty during generation) |
 
-### 3.5 Running Phase 1
+### Running Phase 1
 
 ```bash
 python qa_generation.py
@@ -163,34 +137,27 @@ This will:
 
 ---
 
-## 4. Phase 2 — RAG System Evaluation
+##  Phase 2 — RAG System Evaluation
 
-### 4.1 Goal
+###  Goal
 
 Evaluate the RAG system's performance by querying it with the generated Q&A library and scoring the responses using an **LLM-as-a-Judge** approach.
 
-### 4.2 Pipeline Steps
+###  Pipeline Steps
 
 ```
 QA Library (Comet) ──► RAG Query ──► LLM Judge ──► Scores ──► CSV + Comet
 ```
-
-**Step 1 — Load QA Library from Comet** (`tracking/comet_logger.py`)
-
-The evaluator downloads `qa_library.csv` from a previous Comet experiment using the `QA_EXPERIMENT_KEY` environment variable. This ensures the evaluation uses the exact same Q&A set that was generated and logged.
-
-**Step 2 — Query the RAG System** (`core/evaluator.py`, `core/rag.py`)
 
 Two modes are supported:
 
 | Mode | Condition | Description |
 |------|-----------|-------------|
 | **Real RAG Endpoint** | `rag_endpoint_url` is set | Sends HTTP requests to the actual RAG API |
-| **Mock RAG** | `rag_endpoint_url` is `None` | An LLM simulates a RAG system's response |
+| **Mock RAG** | `rag_endpoint_url` is `None` | An LLM simulates a RAG system's response  ( it is just for trying)|
 
-The `RAGClient` (real mode) supports flexible response parsing — it recognizes `contexts`, `documents`, or `results` keys in the JSON response, as well as `answer` and `token_usage` fields.
 
-**Step 3 — LLM-as-a-Judge Scoring** (`core/evaluator.py`)
+** — LLM-as-a-Judge Scoring** (`core/evaluator.py`)
 
 Each Q&A pair is evaluated by the `LLMJudge` on **two dimensions** in a single LLM call:
 
@@ -199,7 +166,7 @@ Each Q&A pair is evaluated by the `LLMJudge` on **two dimensions** in a single L
 | **Answer Correctness** | 0–10 | How correct and complete is the RAG answer compared to the ground truth |
 | **Context Relevance** | 0–10 | How helpful are the retrieved contexts for answering the question |
 
-**Scoring rubric:**
+**Scoring:**
 
 ```
 Answer Correctness:
@@ -215,7 +182,7 @@ Context Relevance:
 
 For each evaluation, the judge also returns a brief textual **reason** explaining the score.
 
-### 4.3 Configuration (`EvalConfig`)
+### Configuration (`EvalConfig`)
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -229,7 +196,7 @@ For each evaluation, the judge also returns a brief textual **reason** explainin
 | `llm_model` | `"gpt-4o"` | Model for judging |
 | `output_csv_path` | `"evaluation_results.csv"` | Output file path |
 
-### 4.4 Output Format — `evaluation_results.csv`
+### Output Format — `evaluation_results.csv`
 
 | Column | Description |
 |--------|-------------|
@@ -251,7 +218,7 @@ For each evaluation, the judge also returns a brief textual **reason** explainin
 | `task` | The task the Q&A belongs to |
 | `chunk_id` | Index of the source chunk |
 
-### 4.5 Aggregate Metrics
+###  Aggregate Metrics
 
 After all questions are evaluated, the framework computes aggregate statistics:
 
@@ -265,7 +232,7 @@ After all questions are evaluated, the framework computes aggregate statistics:
 | `total_tokens` | Sum of all tokens used |
 | `num_questions` | Total number of evaluated questions |
 
-### 4.6 Running Phase 2
+###  Running Phase 2
 
 ```bash
 # Set the experiment key from Phase 1
@@ -281,29 +248,13 @@ This will:
 4. Write detailed results to `evaluation_results.csv`
 5. Log evaluation results and aggregate metrics to a new Comet experiment
 
----
 
-## 5. Experiment Tracking with Comet ML
-
-Both phases use the `CometLogger` wrapper to log experiments:
-
-| What is Logged | Phase 1 | Phase 2 |
-|----------------|---------|---------|
-| Pipeline configuration | ✅ | ✅ |
-| QA library table | ✅ | — |
-| Evaluation results table | — | ✅ |
-| Aggregate metrics | — | ✅ |
-
-The Comet experiments allow:
-- **Comparison** of different configurations side-by-side
-- **Reproducibility** by linking the exact QA library used in evaluation
-- **Tracking** performance over time as the RAG system evolves
 
 ---
 
-## 6. Environment Setup
+##  Environment Setup
 
-### 6.1 Required API Keys (`.env`)
+###  Required API Keys (`.env`)
 
 ```env
 OPENAI_API_KEY=sk-...          # Required if using OpenAI as LLM provider
@@ -311,21 +262,9 @@ GROQ_API_KEY=gsk-...           # Required if using Groq as LLM provider
 COMET_API_KEY=...              # Required for experiment tracking
 ```
 
-### 6.2 Dependencies
-
-```
-openai==2.17.0
-tiktoken==0.11.0
-python-dotenv==1.2.1
-requests==2.32.5
-pymupdf==1.26.7
-python-docx==1.2.0
-comet-ml==3.55.0
-groq==0.30.0
-langchain-text-splitters>=0.3.0
 ```
 
-Install with:
+Install dependencies with:
 
 ```bash
 pip install -r requirements.txt
@@ -333,7 +272,7 @@ pip install -r requirements.txt
 
 ---
 
-## 7. Supported LLM Providers
+## Supported LLM Providers
 
 | Provider | Models | Use Case |
 |----------|--------|----------|
