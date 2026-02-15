@@ -33,6 +33,8 @@
 * **Cengiz:**
     * Verify the density of **textual features** in the Harvard dataset; specifically, check if features are provided for all nodes or only a subset.
     * Conduct a literature review on **Google Scholar** to identify other papers and benchmarks that have utilized the Harvard dataset.
+    * Examine the configuration of the neo4j and its comparison to GraphRag from Microsoft.
+
 
 * **Eren:**
     * Perform an initial implementation/test run of the **Microsoft GraphRAG** framework.
