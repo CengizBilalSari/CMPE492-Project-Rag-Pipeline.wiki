@@ -4,6 +4,7 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 
 ## Medical
 - [Harvard Dataset for Prime KG](Harvard-Dataset-for-Prime-KG)
+- [A foundation model for clinician centered drug repurposing](A-foundation-model-for-clinician-centered-drug-repurposing)
 
 
 ## RAG System
