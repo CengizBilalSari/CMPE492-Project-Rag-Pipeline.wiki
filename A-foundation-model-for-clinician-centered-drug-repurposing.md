@@ -57,8 +57,15 @@ The **TxGNN Explainer** identifies the "predictive rationale" by extracting mult
 
 
 ---
+## 6. Model Performance and Validation Setups
+TxGNN's performance was evaluated using rigorous validation setups to ensure its ability to generalize to truly "zero-shot" scenarios.
 
-## 6. Summary of Model Performance
-* **Zero-Shot Accuracy:** TxGNN improves prediction accuracy for indications by **49.2%** over baseline methods.
-* **Clinical Alignment:** Many predictions align with actual **off-label prescriptions** found in Electronic Medical Records (EMRs).
-* **Human Trust:** In user studies with clinicians, the Explainer module significantly increased user **confidence (+49%)** and **accuracy (+46%)** in evaluating drug candidates.
+### A. Stringent Validation Setups
+* **Exclusion of Training Relationships:** For zero-shot evaluation, the model is tested on diseases where **all existing drug indications and contraindications are deliberately omitted from the training phase**.
+* **Disease Area Splits:** The researchers curated "disease area" splits (e.g., autoimmune, neurodegenerative) where **all indications for an entire group of related diseases** were removed to prevent "shortcut learning".
+* **Limited Molecular Data:** In these splits, biological neighbors were also removed, forcing the model to operate with scarce information.
+
+### B. Performance Results
+* **Zero-Shot Accuracy:** TxGNN improves prediction accuracy for indications by **19.0%** and contraindications by **23.9%** over the strongest baseline in zero-shot settings.
+* **Clinical Alignment:** Predictions were validated against 1.2 million patient records; top-ranked drugs had a **107% higher enrichment (log(OR))** in clinical practice compared to bottom-ranked ones.
+* **Human-Centered Evaluation:** Clinicians using TxGNN Explainer showed a **46% improvement in accuracy** and **49% increase in confidence** when making decisions compared to a no-explanation baseline.
