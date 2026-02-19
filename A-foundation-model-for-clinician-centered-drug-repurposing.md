@@ -3,10 +3,18 @@
 ## 1. Overview of TxGNN and PrimeKG
 **TxGNN** is a graph foundation model designed for clinician-centered drug repurposing, specifically targeting the "zero-shot" problem—predicting treatments for diseases that currently have no FDA-approved drugs.It is built on a large-scale medical Knowledge Graph (KG), such as **PrimeKG**, which serves as the structural foundation for the model's reasoning.
 
-* **KG Scale:** The model uses a KG with 17,080 diseases and 7,957 drugs.
-* **Complexity:** The graph includes 10 types of nodes and 29 types of undirected edges.
-* **Node Types:** Includes biological processes (28,642), molecular functions (11,169), cellular components (4,176), proteins (27,671), phenotypes (15,311), and anatomies (14,035).
+### **The PrimeKG Infrastructure**
+PrimeKG serves as the structural foundation, mapping the complex web of human biology.
 
+| Metric | Statistics |
+| :--- | :--- |
+| **Total Diseases** | 17,080 |
+| **Total Drugs** | 7,957 |
+| **Graph Complexity** | 10 Node types | 29 Undirected edge types |
+
+**Node Type Breakdown:**
+* **Biological:** Proteins (27,671), Biological Processes (28,642), Molecular Functions (11,169)
+* **Clinical:** Phenotypes (15,311), Anatomies (14,035), Cellular Components (4,176)
 ---
 
 
