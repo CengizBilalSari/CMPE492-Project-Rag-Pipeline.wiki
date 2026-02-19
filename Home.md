@@ -6,6 +6,7 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Harvard Dataset for Prime KG](Harvard-Dataset-for-Prime-KG)
 - [A foundation model for clinician centered drug repurposing](A-foundation-model-for-clinician-centered-drug-repurposing)
 - [Harvard Dataset Graph Analysis](Harvard-Dataset-Graph-Analysis)
+- [MedReason Eliciting Factual Medical Reasoning Steps in LLMs via Knowledge Graphs](MedReason-Eliciting-Factual-Medical-Reasoning-Steps-in-LLMs-via-Knowledge-Graphs)
 
 
 ## RAG System
