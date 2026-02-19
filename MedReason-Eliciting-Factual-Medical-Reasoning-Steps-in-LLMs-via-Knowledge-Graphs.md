@@ -1,7 +1,8 @@
 # MedReason: Eliciting Factual Medical Reasoning Steps in LLMs via Knowledge Graphs
 
 ## Executive Summary
-**MedReason** is a novel framework and large-scale dataset (32,682 samples) designed to improve the factual accuracy and explainability of medical problem-solving in Large Language Models (LLMs).By integrating a structured **Medical Knowledge Graph (KG)**, the pipeline converts standard clinical QA pairs into verifiable "thinking paths," ensuring that model reasoning is grounded in established medical evidence rather than prone to hallucinations.
+- **MedReason** is a novel framework and large-scale dataset (32,682 samples) designed to improve the factual accuracy and explainability of medical problem-solving in Large Language Models (LLMs).
+- By integrating a structured **Medical Knowledge Graph (KG)**, the pipeline converts standard clinical QA pairs into verifiable "thinking paths," ensuring that model reasoning is grounded in established medical evidence rather than prone to hallucinations.
 
 ---
 
@@ -18,7 +19,8 @@ The authors argue that **Knowledge Graph (KG) integration** is essential to prov
 2.  **Clinical Validity:** Grounding the model's "thought process" in established medical facts.
 ---
 
-##The Data Generation Pipeline
+## The Data Generation Pipeline
+
 
 The MedReason pipeline follows a structured three-stage process to transform raw QA pairs into reliable CoT data.
 
@@ -39,6 +41,10 @@ and compute its similarity with the node embeddings in the KG. Top-k similar nod
 * **Grounded Generation:** The pruned KG paths serve as "scaffolds." The LLM is instructed to elaborate on these paths to create a detailed, medically grounded explanation.
 * **Consistency Check:** To ensure quality, a second LLM attempts to answer the original question using *only* the generated CoT.
 * **Final Filtering:** Only samples that successfully lead to the correct ground-truth answer are retained in the final dataset.
+
+
+<img width="1282" height="308" alt="Ekran görüntüsü 2026-02-19 150806" src="https://github.com/user-attachments/assets/db912237-c5aa-4434-b284-f4cf6f386a3e" />
+
 
 ---
 
