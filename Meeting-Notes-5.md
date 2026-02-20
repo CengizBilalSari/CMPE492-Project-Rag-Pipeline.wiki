@@ -2,6 +2,7 @@
 
 **Date:** February 20, 2026  
 **Time:** 16:30 - 18:00
+
 **Project Title:** Retrieval-Augmented Generation Systems and Their Optimizations in the Medical Domain
 
 ---
