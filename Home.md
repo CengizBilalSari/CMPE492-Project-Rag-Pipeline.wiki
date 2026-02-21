@@ -12,4 +12,5 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 ## RAG System
 - [Microsoft GraphRAG](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Microsoft-GraphRAG)
 - [Evaluation Framework](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Evaluation-Framework)
+- [Community Based Graph Generation for GraphRag](ommunity-Based-Graph-Generation-for-GraphRag)
 
