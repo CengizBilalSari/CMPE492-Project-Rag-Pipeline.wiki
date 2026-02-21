@@ -26,11 +26,11 @@
 
 ## ✅ Action Items
 
-* **Cengiz:**
+* **Cengiz:** Implement the Global community retriever on neo4j
  
 
-* **Burak:**
+* **Burak:**  Search the datasets for medicine data, and also search the books we can use for creating graphs.
    
 
-* **Eren:**
+* **Eren:** Create an environment for the open source models on Cloud that we can use for our RAG and evaluation purposes.
     
