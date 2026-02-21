@@ -1,7 +1,7 @@
 # PrimeKG: Precision Medicine Knowledge Graph Documentation
 
 ## 1. Overview
-**PrimeKG** is a multimodal knowledge graph designed to provide a holistic view of human diseases. It bridges the gap between low-level molecular biology and high-level clinical medicine by integrating **20 high-quality primary resources**.
+**PrimeKG** is a multimodal knowledge graph designed to provide a holistic view of human diseases. It bridges the gap between low-level molecular biology and high-level clinical medicine by integrating **20 high-Qquality primary resources**.
 
 * **Total Nodes:** 129,375
 * **Total Edges:** 4,050,249
@@ -36,40 +36,45 @@ PrimeKG contains 30 types of relations. Unlike standard graphs, it distinguishes
 ### Clinical Relationship Mapping
 ### PrimeKG Relationship Reference Table
 
-This table describes the 30 relationship types found in PrimeKG, their display names in the graph, and the biological or clinical meaning of each connection.
+| Internal Relation Name | Display Name | Meaning / Scientific Context | Example (Node [Type] -> Edge -> Node [Type]) |
+| :--- | :--- | :--- | :--- |
+| **protein_protein** | ppi | Physical contact between proteins to perform a function. | `[PHYHIP (gene/protein)] --(ppi)--> [KIF15 (gene/protein)]` |
+| **indication** | indication | The primary disease for which a drug is FDA-approved. | `[Fosinopril (drug)] --(indication)--> [hypertensive disorder (disease)]` |
+| **contraindication** | contraindication | A condition that makes a treatment inadvisable/dangerous. | `[Rotigotine (drug)] --(contraindication)--> [hypertensive disorder (disease)]` |
+| **off-label use** | off-label use | Prescribing a drug for a non-officially approved condition. | `[Etacrynic acid (drug)] --(off-label use)--> [hypertensive disorder (disease)]` |
+| **drug_drug** | synergistic interaction | Combined effect of two drugs is greater than the sum of parts. | `[Lepirudin (drug)] --(synergistic interaction)--> [Apixaban (drug)]` |
+| **drug_effect** | side effect | Secondary, usually adverse, physical effects caused by a drug. | `[Levocarnitine (drug)] --(side effect)--> [Abdominal pain (effect/phenotype)]` |
+| **drug_protein (carrier)** | carrier | Proteins that transport the drug through blood or membranes. | `[Copper (drug)] --(carrier)--> [F8 (gene/protein)]` |
+| **disease_phenotype_positive** | phenotype present | A known clinical manifestation/symptom of the disease. | `[retinitis pigmentosa (disease)] --(phenotype present)--> [Rod-cone dystrophy (effect/phenotype)]` |
+| **disease_phenotype_negative** | phenotype absent | A trait specifically not seen in patients with this disease. | `[osteogenesis imperfecta (disease)] --(phenotype absent)--> [Hearing impairment (effect/phenotype)]` |
+| **disease_protein** | associated with | A genetic/molecular link tied to disease onset. | `[A1BG (gene/protein)] --(associated with)--> [schizophrenia (disease)]` |
+| **disease_disease** | parent-child | Hierarchical link (Category to specific condition). | `[adrenal cortex disease (disease)] --(parent-child)--> [adrenocortical insufficiency (disease)]` |
+| **pathway_protein** | interacts with | Connects a protein to its biochemical "road." | `[A1BG (gene/protein)] --(interacts with)--> [Platelet degranulation (pathway)]` |
+| **pathway_pathway** | parent-child | Hierarchical link between broad and specific pathways. | `[Apoptosis (pathway)] --(parent-child)--> [Intrinsic Pathway for Apoptosis (pathway)]` |
+| **bioprocess_protein** | interacts with | Links a protein to a specific biological goal. | `[A1BG (gene/protein)] --(interacts with)--> [neutrophil degranulation (biological_process)]` |
+| **bioprocess_bioprocess** | parent-child | Hierarchy of biological processes. | `[negative regulation of neurotransmitter uptake (bioprocess)] --(parent-child)--> [negative regulation of serotonin uptake (bioprocess)]` |
+| **molfunc_protein** | interacts with | Connects a protein to its specific molecular task. | `[A2M (gene/protein)] --(interacts with)--> [interleukin-1 binding (molecular_function)]` |
+| **molfunc_molfunc** | parent-child | Hierarchy of molecular functions. | `[methyltransferase activity (molfunc)] --(parent-child)--> [malonyl-CoA methyltransferase activity (molfunc)]` |
+| **cellcomp_protein** | interacts with | Links a protein to its cellular "room" (location). | `[A1BG (gene/protein)] --(interacts with)--> [ficolin-1-rich granule lumen (cellular_component)]` |
+| **cellcomp_cellcomp** | parent-child | Hierarchy of cellular locations/structures. | `[cellular anatomical entity (cellcomp)] --(parent-child)--> [unicellular trichome tip (cellcomp)]` |
+| **anatomy_protein_present** | expression present | Protein is physically found in this specific organ/tissue. | `[TSPAN6 (gene/protein)] --(expression present)--> [uterine cervix (anatomy)]` |
+| **anatomy_protein_absent** | expression absent | Protein is specifically not expressed in this tissue. | `[FGR (gene/protein)] --(expression absent)--> [deltoid (anatomy)]` |
+| **anatomy_anatomy** | parent-child | Anatomical hierarchy (Sub-part to whole organ). | `[uterine cervix (anatomy)] --(parent-child)--> [reproductive structure (anatomy)]` |
+| **phenotype_protein** | associated with | Link between a clinical symptom and protein activity. | `[A1BG (gene/protein)] --(associated with)--> [Hepatomegaly (effect/phenotype)]` |
+| **phenotype_phenotype** | parent-child | Hierarchy of observable physical traits. | `[Growth abnormality (phenotype)] --(parent-child)--> [Abnormality of body height (phenotype)]` |
+| **exposure_disease** | linked to | Environmental stressors that trigger a disease. | `[1,1,1-trichloroethane (exposure)] --(linked to)--> [amyotrophic lateral sclerosis (disease)]` |
+| **exposure_bioprocess** | interacts with | How environmental factors affect biological goals. | `[1,2,3,4,6,7,8-heptachlorodibenzodioxin (exposure)] --(interacts with)--> [regulation of blood pressure (bioprocess)]` |
+| **exposure_cellcomp** | interacts with | How exposure affects specific cellular locations. | `[Air Pollutants (exposure)] --(interacts with)--> [IgE immunoglobulin complex, circulating (cellcomp)]` |
+| **exposure_molfunc** | interacts with | How exposure affects specific biochemical tasks. | `[2,4,5,2',4',5'-hexachlorobiphenyl (exposure)] --(interacts with)--> [IgA receptor activity (molfunc)]` |
+| **exposure_protein** | interacts with | Direct impact of an exposure on a specific protein. | `[1-hydroxyphenanthrene (exposure)] --(interacts with)--> [CRP (gene/protein)]` |
+| **exposure_exposure** | parent-child | Hierarchy of environmental factors. | `[1-naphthol (exposure)] --(parent-child)--> [2-naphthol (exposure)]` |
 
-| Internal Relation Name | Display Name | Meaning / Scientific Context |
-| :--- | :--- | :--- |
-| **protein_protein** | ppi | **Protein-Protein Interaction:** Physical contact between two proteins to perform a biological function. |
-| **indication** | indication | **Approved Use:** The primary disease or condition for which a drug is FDA-approved. |
-| **contraindication** | contraindication | **Medical Warning:** A condition that makes a particular treatment or drug inadvisable/dangerous. |
-| **off-label use** | off-label use | **Unofficial Use:** Prescribing a drug for a condition other than its officially approved indication. |
-| **drug_drug** | synergistic interaction | When the combined effect of two drugs is greater than the sum of their separate parts. |
-| **drug_effect** | side effect | Secondary, usually adverse, physical effects caused by a drug. |
-| **drug_protein (target)** | target | The specific protein that a drug is designed to bind to for therapeutic effect. |
-| **drug_protein (enzyme)** | enzyme | The protein (usually in the liver) responsible for metabolizing/breaking down the drug. |
-| **drug_protein (carrier)** | carrier | Proteins that help transport the drug through the blood or across membranes. |
-| **drug_protein (transporter)** | transporter | Proteins that actively pump drug molecules into or out of cells. |
-| **disease_phenotype_positive** | phenotype present | **Symptoms:** A trait or symptom that is a known clinical manifestation of the disease. |
-| **disease_phenotype_negative** | phenotype absent | A trait that is specifically excluded or not seen in patients with this disease. |
-| **disease_protein** | associated with | A genetic or molecular link where a protein's behavior is tied to disease onset. |
-| **disease_disease** | parent-child | Hierarchical link (e.g., "Type 2 Diabetes" is a child of "Diabetes Mellitus"). |
-| **pathway_protein** | interacts with | Connects a protein to the biochemical pathway it "works" in. |
-| **pathway_pathway** | parent-child | Hierarchical link between broad pathways and specific sub-pathways. |
-| **bioprocess_protein** | interacts with | Links a protein to a specific biological goal (e.g., "Cellular Respiration"). |
-| **bioprocess_bioprocess** | parent-child | Hierarchy of biological processes. |
-| **molfunc_protein** | interacts with | Connects a protein to its specific molecular task (e.g., "DNA Binding"). |
-| **molfunc_molfunc** | parent-child | Hierarchy of molecular functions. |
-| **cellcomp_protein** | interacts with | Links a protein to the cellular structure where it is located (e.g., "Ribosome"). |
-| **cellcomp_cellcomp** | parent-child | Hierarchy of cellular locations. |
-| **anatomy_protein_present** | expression present | Indicates the protein is physically found in this specific organ or tissue. |
-| **anatomy_protein_absent** | expression absent | Indicates the protein is specifically not expressed in this tissue. |
-| **anatomy_anatomy** | parent-child | Anatomical hierarchy (e.g., "Aorta" is a child of "Circulatory System"). |
-| **phenotype_protein** | associated with | Direct link between a clinical symptom and a specific protein's activity. |
-| **phenotype_phenotype** | parent-child | Hierarchy of observable physical traits. |
-| **exposure_disease** | linked to | Environmental stressors (toxins/chemicals) that can cause or trigger a disease. |
-| **exposure_protein/molfunc/etc** | interacts with | How an environmental factor affects specific molecular or cellular components. |
-| **exposure_exposure** | parent-child | Hierarchy of environmental exposures. |
+- Drug disease relationship distribution
+<img width="1389" height="690" alt="output1" src="https://github.com/user-attachments/assets/2c5ec32f-6a55-41be-8121-3e3651d09e37" />
+
+<img width="1389" height="690" alt="output2" src="https://github.com/user-attachments/assets/d9bfc986-8171-420d-bd82-7c717b862bf3" />
+
+
 
 ## 4. Technical Methodologies
 
