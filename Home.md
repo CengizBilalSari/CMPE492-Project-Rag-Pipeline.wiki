@@ -14,3 +14,6 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Evaluation Framework](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Evaluation-Framework)
 - [Community Based Graph Generation for GraphRag](ommunity-Based-Graph-Generation-for-GraphRag)
 
+## Google Cloud
+- [Vertex Ai usage](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Vertex-Ai-usage-with-GCP)
+
