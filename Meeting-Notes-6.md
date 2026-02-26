@@ -18,7 +18,7 @@
 
 * **Vertex AI:** For the initial phase, instead of deploying custom LLM models, we will utilize Vertex AI free credits. While there are known issues regarding rate limits, the system is available for use; Eren has provided the necessary keys.
 * **Medicine Books:** Burak reviewed several English medicine books, detailing challenges regarding their classification, structure, and potential for graph-based representation.
-* **Global Community Retriever Pipeline:** Cengiz detailed the implementation of the global community retriever and the graph generation pipeline in Neo4j. Initial tests were conducted using OpenAI, and both community graph generation and query retrieval are functional.
+* **Global Community Retriever Pipeline:** Cengiz explained the implementation of the global community retriever and the graph generation pipeline in Neo4j ( it is on main branch for now). Initial tests were conducted using OpenAI api for LLMs, and both community graph generation and query retrieval are functional.
 
 ---
 
