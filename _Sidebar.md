@@ -11,6 +11,7 @@
 - [Meeting 4 - (12.02.2026)          ](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Meeting-Notes-4)
 - [Meeting 5 - (20.02.2026)          ](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Meeting-Notes-5)
 
+- [Meeting 6 - (26.02.2026)          ](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Meeting-Notes-6)
 
 
 
