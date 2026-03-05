@@ -115,8 +115,33 @@ Instead of comparing every entity pair ($O(n^2)$), the **GDS KNN algorithm** is 
 #### Stage 3 — Weakly Connected Components (WCC)
 The **WCC algorithm** (also via GDS) groups entities into clusters connected by `SIMILAR` edges. Each cluster is a **candidate group** for merging.
 
-#### Stage 4 — Levenshtein String Filtering
-Embeddings can be noisy — semantically similar vectors don't always mean the same entity. A secondary **edit-distance** (Levenshtein) filter is applied within each WCC group: pairs whose names are too string-different are disconnected, splitting loose clusters into tighter, more trustworthy sub-groups.
+#### Stage 4 — Levenshtein String Filtering + Number Guard
+
+Embeddings can be noisy — semantically similar vectors don't always mean the same entity. A secondary filter is applied within each WCC group in two sub-steps:
+
+**4a. Number-regex guard (`_safe_to_merge`)**
+
+Before any string-distance calculation, a regex extracts all numbers (including decimals) from both entity names:
+
+```python
+def _numbers_in(text: str) -> set[str]:
+    return set(re.findall(r'\d+(?:[.,]\d+)?', text))
+
+def _safe_to_merge(a: str, b: str) -> bool:
+    nums_a = _numbers_in(a)
+    nums_b = _numbers_in(b)
+    if nums_a and nums_b and nums_a != nums_b:
+        return False   # different numbers → block merge
+    return True
+```
+
+If both names contain numbers but those numbers differ, the pair is **immediately blocked** — no Levenshtein check needed.
+
+**Why this matters:** Entities like `"59%"` and `"45%"` have a very small edit distance and similar embeddings (both are percentage values). Without this guard, they would be wrongly merged when the LLM step is disabled (`use_llm=False`). The number check is a cheap, deterministic safety net that catches this whole class of false positives.
+
+**4b. Levenshtein edit-distance filter**
+
+For pairs that pass the number guard, their lowercased names are compared using **Levenshtein edit distance**. If the distance exceeds `word_distance_threshold` (default **3**), no edge is added between the pair. The result is that loose WCC clusters are split into tighter, more trustworthy sub-groups using `networkx` connected components.
 
 #### Stage 5 — LLM Verification
 Surviving groups are sent to the LLM with a prompt like:  
