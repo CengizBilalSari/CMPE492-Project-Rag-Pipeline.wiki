@@ -1,78 +1,79 @@
-# GraphRAG Pipeline
+# GraphRAG Pipeline — System Overview
 
-A modular Python library implementing Microsoft's GraphRAG indexing pipeline with **Neo4j** as the graph storage layer. It transforms unstructured documents (PDF/TXT) into a structured knowledge graph with entities, relationships, communities, and LLM-generated summaries.
+A modular Python pipeline that transforms unstructured documents (PDF/TXT) into a structured **knowledge graph** stored in Neo4j, and then answers queries through two retrieval strategies: **Global** and **Local**.
 
-## Pipeline Overview
+---
+
+## Part 1 — Knowledge Graph Generation
+
+### High-Level Pipeline
 
 ```
 Document (PDF/TXT)
-    │
-    ▼
-┌──────────────┐
-│  1. Chunking │  Split document into manageable pieces (multiple choices available)
-└──────┬───────┘
+     │
+     ▼
+┌─────────────────────┐
+│  1. Chunking        │  Split document into manageable text pieces
+└──────┬──────────────┘
        ▼
-┌──────────────────────────┐
-│  2. Entity & Relation    │  LLM extracts entities + relationships
-│     Extraction (parallel)│  from each chunk concurrently
-└──────┬───────────────────┘
+┌─────────────────────┐
+│  2. Entity &        │  LLM extracts entities + relationships
+│     Relation        │  from each chunk — runs in parallel
+│     Extraction      │
+└──────┬──────────────┘
        ▼
-┌──────────────────────────┐
-│  3. Write to Neo4j       │  MERGE entities, chunks, relationships
-└──────┬───────────────────┘
+┌─────────────────────┐
+│  3. Write to Neo4j  │  MERGE nodes & relationships into the graph
+└──────┬──────────────┘
        ▼
-┌──────────────────────────┐
-│  4. Entity Resolution    │  Merge duplicates: "GPT-4" ↔ "GPT4"
-│     (KNN→WCC→Levenshtein │  Uses Neo4j GDS + LLM verification
-│      →LLM)               │
-└──────┬───────────────────┘
+┌─────────────────────┐
+│  4. Entity          │  Detect and merge duplicate entities
+│     Resolution      │  (e.g. "GPT-4" ↔ "GPT4")
+└──────┬──────────────┘
        ▼
-┌──────────────────────────┐
-│  5. Community Detection  │  Louvain/Leiden via Neo4j GDS
-└──────┬───────────────────┘
+┌─────────────────────┐
+│  5. Community       │  Group entities into clusters (Louvain/Leiden)
+│     Detection       │
+└──────┬──────────────┘
        ▼
-┌──────────────────────────┐
-│  6. Community            │  LLM writes 2-4 sentence summaries
-│     Summarization        │  for each community (parallel)
-└──────────────────────────┘
+┌─────────────────────┐
+│  6. Community       │  LLM generates a summary per community
+│     Summarization   │
+└─────────────────────┘
 ```
 
-## Directory Structure
+---
 
-```
-graphrag_pipeline/
-├── main.py                 # Pipeline orchestrator + CLI entry point
-├── config.py               # Pydantic config models + YAML loader
-├── config.yaml             # All pipeline parameters
-├── requirements.txt        # Python dependencies
-├── __init__.py             # Package root
-│
-├── llm/                    # LLM abstraction layer
-│   ├── base.py             # LLMInterface (abstract base class)
-│   ├── openai_llm.py       # OpenAI implementation
-│   └── groq_llm.py         # Groq implementation
-│
-├── chunkers/
-│   └── __init__.py         # All 6 chunking strategies + factory
-│                           # (sentence, token, character, recursive,
-│                           #  semantic, propositional)
-│
-├── extractors/
-│   └── entity_relationship_extractor.py
-│                           # Parallel LLM-based entity/relation extraction
-│
-├── resolvers/
-│   └── entity_resolver.py  # Entity resolution pipeline (GDS KNN→WCC→LLM)
-│
-├── writers/
-│   └── neo4j_writer.py     # All Neo4j write operations (MERGE-based)
-│
-└── analyzers/
-    ├── community_detector.py     # GDS Louvain/Leiden community detection
-    └── community_summarizer.py   # Parallel LLM community summarization
-```
+### Step 1 — Chunking
 
-## Neo4j Graph Schema
+**Design goal:** break documents into pieces small enough for an LLM context window, large enough to be meaningful.
+
+We support 6 strategies and the user picks one via `config.yaml`:
+
+| Strategy | How it splits | Best for |
+|---|---|---|
+| `sentence` | NLTK sentence boundaries | Clean prose |
+| `token` | tiktoken token count | Token-budget control |
+| `character` | Raw character count | Simple cases |
+| `recursive` | `\n\n` → `\n` → `.` → ` ` hierarchy | General purpose **(default)** |
+| `semantic` | Embedding similarity between adjacent sentences | Preserving topic coherence |
+| `propositional` | LLM decomposes text into atomic facts, then groups them semantically | Maximum information density |
+
+**Design choice:** `recursive` is the default because it respects natural text boundaries (paragraphs first, then sentences, then words) without requiring an LLM or embeddings, making it fast and cost-free.
+
+---
+
+### Step 2 — Entity & Relationship Extraction
+
+An LLM is prompted on each chunk to extract:
+- **Entities** — named things (people, organizations, concepts, locations, etc.) with a type and a short description.
+- **Relationships** — directed edges between entities with a predicate label (e.g. `"founded"`, `"acquired"`, `"part of"`).
+
+**Design choice — Parallelism:** All chunks are processed concurrently using `asyncio` with a `Semaphore` to cap the number of simultaneous LLM calls (`max_concurrency` in config). This gives a large speedup on documents with many chunks while staying within API rate limits.
+
+---
+
+### Step 3 — Writing to Neo4j (Graph Schema)
 
 ```
 (:Document {id, title, source})
@@ -84,210 +85,201 @@ graphrag_pipeline/
     │                                              │    [:RELATED_TO {predicate}]
     │                                              │              │
     │                                              │              ▼
-    │                                              │        (:Entity)
+    │                                              │         (:Entity)
     │                                              │
     │                                              └──[:IN_COMMUNITY]──▶ (:Community {id})
     │                                                                        │
     │                                                                        └──[:HAS_SUMMARY]──▶ (:CommunitySummary {text})
 ```
 
-## Quick Start
+**Design choice — MERGE instead of INSERT:** All writes use Cypher `MERGE`, which means the same entity mentioned in multiple chunks is stored **once** and reused, naturally building a connected graph rather than a list of isolated facts.
 
-### Prerequisites
+---
 
-- **Python 3.10+**
-- **Neo4j** with the **Graph Data Science (GDS)** plugin installed
-- An **OpenAI** or **Groq** API key ( after we deploy the open source models to cloud, we will give the URL of them, this structure is not sustainable for us.)
+### Step 4 — Entity Resolution
 
-### 1. Install Dependencies
+Entities extracted independently from different chunks often refer to the same real-world thing but with different surface forms (e.g. `"GPT-4"`, `"GPT4"`, `"OpenAI's GPT-4"`). Entity resolution detects and merges these duplicates.
 
-```bash
-pip install -r graphrag_pipeline/requirements.txt
+It runs as a **4-stage pipeline**, each stage progressively narrowing down candidates before making expensive LLM calls:
+
+#### Stage 1 — Embedding
+All entity names are converted to vectors using a local sentence-transformer model (`all-MiniLM-L6-v2`). Embeddings capture **semantic similarity** (e.g. abbreviations, paraphrases). These are stored temporarily on each Neo4j node.
+
+**Design choice:** A local free model is used here — no API cost for this step.
+
+#### Stage 2 — K-Nearest Neighbors (KNN) via Neo4j GDS
+Instead of comparing every entity pair ($O(n^2)$), the **GDS KNN algorithm** is run server-side in Neo4j. It finds the top-K most similar neighbors per entity via vector distance and draws a `SIMILAR` relationship between pairs exceeding a similarity threshold (default **0.85**).
+
+**Design choice:** Running KNN inside Neo4j (not in Python) scales to large graphs efficiently and avoids loading all embeddings into memory.
+
+#### Stage 3 — Weakly Connected Components (WCC)
+The **WCC algorithm** (also via GDS) groups entities into clusters connected by `SIMILAR` edges. Each cluster is a **candidate group** for merging.
+
+#### Stage 4 — Levenshtein String Filtering
+Embeddings can be noisy — semantically similar vectors don't always mean the same entity. A secondary **edit-distance** (Levenshtein) filter is applied within each WCC group: pairs whose names are too string-different are disconnected, splitting loose clusters into tighter, more trustworthy sub-groups.
+
+#### Stage 5 — LLM Verification
+Surviving groups are sent to the LLM with a prompt like:  
+*"Are `['SVB', 'Silicon Valley Bank']` the same entity?"*  
+The LLM decides whether to merge (`should_merge: true`) and picks a **canonical name** — the cleanest or most complete form.
+
+**Design choice:** LLM is only called after 3 cheap filters reduce the candidate set, keeping costs low while leveraging LLM reasoning for the hard cases.
+
+#### Stage 6 — Graph Merging (Apply Phase)
+For approved merges: all relationships from duplicate nodes are **redirected** to the canonical node, then duplicates are deleted. Temporary embeddings and `SIMILAR` edges are cleaned up.
+
+---
+
+### Step 5 — Community Detection
+
+The **Louvain** (or **Leiden**) algorithm is run server-side in Neo4j GDS over the entity graph. It partitions entities into **communities** — groups of entities that are densely connected to each other and loosely connected to the rest.
+
+Each entity gets an `IN_COMMUNITY` relationship to its community node.
+
+**Design choice:** Running graph algorithms server-side in Neo4j via GDS avoids exporting the entire graph to Python. The `resolution` parameter controls community granularity (lower → fewer, larger communities; higher → more, smaller communities).
+
+---
+
+### Step 6 — Community Summarization
+
+For each detected community, the LLM is given all entities and relationships in that community and asked to write a **2–4 sentence summary** capturing what the community is about.
+
+These summaries are stored as `(:CommunitySummary)` nodes linked to their community.
+
+**Design choice:** Summaries are generated in parallel (same `asyncio.Semaphore` pattern as extraction) for speed. These summaries are the core data structure the **Global Retriever** queries over.
+
+---
+
+## Part 2 — Global Retriever
+
+### What it Does
+
+The Global Retriever answers **broad, thematic queries** that require synthesizing knowledge across the entire document (e.g. *"What are the main topics discussed in this document?"*). It works over the **community summaries** — not raw text.
+
+### How it Works — Map-Reduce Pattern
+
+```
+All Community Summaries (Neo4j)
+         │
+         ▼
+  ┌─────────────────┐
+  │  Batch into     │  Group summaries into token-limited batches
+  │  token-limited  │  (avoids overflowing LLM context window)
+  │  batches        │
+  └──────┬──────────┘
+         │  (parallel)
+         ▼
+  ┌─────────────────┐
+  │  MAP phase      │  Each batch → LLM → intermediate answer + importance score (0–100)
+  └──────┬──────────┘
+         ▼
+  ┌─────────────────┐
+  │  Score & Filter │  Discard batches with score = 0 (irrelevant to query)
+  │                 │  Keep top-K scoring batches
+  └──────┬──────────┘
+         ▼
+  ┌─────────────────┐
+  │  REDUCE phase   │  Combine surviving intermediate answers → single final answer
+  └─────────────────┘
 ```
 
-### 2. Set Up Neo4j
+### Step-by-Step
 
-Start a Neo4j container with GDS:
+**1. Fetch all community summaries** from Neo4j (`MATCH (cs:CommunitySummary) RETURN cs.text`).
 
-```bash
-docker run --name neo4j-graphrag \
-    -p 7474:7474 -p 7687:7687 \
-    -d --restart unless-stopped \
-    -e NEO4J_PLUGINS='["apoc", "graph-data-science"]' \
-    -e NEO4J_AUTH=..../....
-    -e NEO4J_dbms_security_procedures_unrestricted="apoc.*,gds.*" \
-    -e NEO4J_dbms_security_procedures_allowlist="apoc.*,gds.*" \
-    -e NEO4J_dbms_memory_heap_max__size=2G \
-    neo4j:latest
+**2. Batch by token count** — summaries are grouped into batches where each batch stays within a token limit (default 1000 tokens), measured with `tiktoken`. This ensures no single LLM call overflows its context window.
+
+**3. MAP phase (parallel LLM calls)** — each batch is sent to the LLM with this prompt structure:
+```
+Given these community summaries:
+  [batch content]
+Answer the query. Return JSON:
+{
+  "answer": "...",
+  "importance_score": 0-100
+}
+```
+All batches are processed concurrently, controlled by `asyncio.Semaphore(max_concurrency)`.
+
+**4. Scoring & filtering** — each LLM response is parsed. Batches with `importance_score = 0` (meaning the summaries were irrelevant to the query) are discarded. The rest are ranked by score and the **top-K** are kept.
+
+**Design choice:** The importance score is a cheap self-assessment by the LLM — it lets the system filter out irrelevant community clusters without an extra retrieval step. This is the core innovation of the Map-Reduce approach.
+
+**5. REDUCE phase** — the surviving intermediate answers are sent together in one final LLM call, which synthesizes them into a single coherent answer. If only one result survived, the reduce call is skipped.
+
+---
+
+## Part 3 — Local Retriever
+
+### What it Does
+
+The Local Retriever answers **specific, entity-focused queries** that are best answered by looking at a narrow part of the graph (e.g. *"What did company X acquire?"*). It grounds its answer in raw source text passages and direct entity relationships.
+
+### How it Works — Embedding-Driven Subgraph Search
+
+```
+Query
+  │
+  ▼
+Embed query → cosine similarity → top-K seed entities from Neo4j
+  │
+  ▼
+Expand N hops through RELATED_TO edges → subgraph relationships
+  │
+  ▼
+Fetch source Chunk texts that MENTION the seed entities
+  │
+  ▼
+LLM synthesizes answer from: entities + relationships + chunks
 ```
 
-### 3. Create `.env` File
+### Step-by-Step
 
-Create a `.env` file in the project root (or parent `Code/` directory):
+**1. Embed the query** — the query string is converted to a vector using the same local embedding model.
 
-```env
-NEO4J_URI=bolt://localhost:7687
-NEO4J_USER={USER}
-NEO4J_PASSWORD={Password}
-
-# Choose one:
-OPENAI_API_KEY=sk-...
-GROQ_API_KEY=gsk_...
-```
-
-### 4. Run the Pipeline
-
-**Single document:**
-```bash
-cd Code/neo4j/MicrosoftGraphRag
-python -m graphrag_pipeline.main --document "path/to/paper.pdf"
-```
-
-**Entire directory (all .txt and .pdf files):**
-```bash
-python -m graphrag_pipeline.main --directory "path/to/documents/"
-```
-
-**Custom config:**
-```bash
-python -m graphrag_pipeline.main --config my_config.yaml --document paper.pdf
-```
-
-### 5. Explore the Graph
-
-Open Neo4j Browser at `http://localhost:7474` and run:
-
+**2. Find seed entities via cosine similarity** — a Cypher query computes cosine similarity between the query embedding and all entity embeddings in the graph:
 ```cypher
--- Overview
-MATCH (n) RETURN labels(n)[0] AS Label, count(n) AS Count
+MATCH (e:Entity)
+WHERE e.text_embedding IS NOT NULL
+WITH e, gds.similarity.cosine(e.text_embedding, $qemb) AS score
+WHERE score > 0
+RETURN e.name, score ORDER BY score DESC LIMIT $top_k
+```
+The top-K most semantically similar entities become the **seed entities** (anchor points).
 
--- Top connected entities
-MATCH (e:Entity)-[r]-()
-RETURN e.name, e.type, count(r) AS connections
-ORDER BY connections DESC LIMIT 10
+**3. Fetch entity details** — name, type, and description of each seed entity are retrieved.
 
--- Community summaries
-MATCH (com:Community)-[:HAS_SUMMARY]->(cs:CommunitySummary)
-RETURN com.id, cs.text
+**4. Expand the subgraph (N-hop traversal)** — relationships reachable from the seed entities within `hop_depth` hops are collected:
+```cypher
+MATCH (seed:Entity)-[r:RELATED_TO*1..N]-(neighbor:Entity)
+WHERE seed.name IN $seeds
+RETURN source, predicate, target
+```
+This gives the local relational context around the query topic.
+
+**5. Fetch source text chunks** — the raw `(:Chunk)` nodes that `[:MENTIONS]` any of the seed entities are retrieved (up to `max_chunks`). These are the original document passages — providing ground truth grounding.
+
+**6. LLM synthesis** — all three pieces of context are assembled into a prompt:
+```
+Seed Entities: [entity list with descriptions]
+Relationships: [subgraph edges]
+Source Text Passages: [chunk texts]
+Query: [user query]
+
+Answer using ONLY the context above.
 ```
 
-## Configuration
+**Design choice:** The instruction *"Answer using ONLY the context above"* prevents hallucination — the LLM is explicitly told to say "the context does not contain the answer" if the retrieved data is insufficient.
 
-All settings live in `config.yaml`:
+---
 
-```yaml
-chunking:
-  strategy: "recursive"      # sentence | token | character | recursive | semantic | propositional
-  chunk_size: 1000
-  chunk_overlap: 200
+## Global vs. Local — When to Use Which
 
-llm:
-  provider: "openai"          # openai | groq
-  model: "gpt-4o-mini"
-  temperature: 0.0
-  max_tokens: 4096
-
-embedding:
-  provider: "huggingface"     # Local sentence-transformers (free)
-  model: "all-MiniLM-L6-v2"
-
-neo4j:
-  database: "neo4j"
-
-extraction:
-  max_concurrency: 10         # Parallel LLM calls for extraction
-
-entity_resolution:
-  enabled: true
-  k_neighbors: 10
-  similarity_threshold: 0.85
-  word_distance_threshold: 3
-  max_concurrency: 2
-
-community_detection:
-  algorithm: "louvain"        # louvain | leiden
-  resolution: 1.0             # Lower = fewer communities, higher = more
-```
-
-## Design Choices
-
-### Modular Architecture
-Each pipeline step is an independent module with a clean interface. You can swap any component (different LLM, different chunker, different graph DB) without touching the rest.
-
-### Async & Parallel Processing
-Entity extraction and community summarization use `asyncio.Semaphore`-controlled parallelism. All chunks are processed concurrently (up to `max_concurrency`) for significant speedups on large documents.
-
-
-
-### Neo4j GDS for Graph Algorithms
-Community detection (Louvain/Leiden) and entity resolution (KNN, WCC) run **server-side** in Neo4j via the Graph Data Science plugin, not in Python. This is faster and scales to larger graphs.
-
-### Open-Source Embeddings
-Embeddings for entity resolution and semantic chunking use `sentence-transformers` (`all-MiniLM-L6-v2`) — free, local, no API key needed.
-
-### Configurable Entity Resolution Pipeline
-The 4-stage pipeline (KNN → WCC → Levenshtein → LLM) progressively filters candidates before making expensive LLM calls, keeping costs low while maintaining accuracy.
-
-#### 1. Data Preparation & Embedding
-The pipeline begins by fetching all names from nodes labeled `:Entity`. It then uses an asynchronous `embedding_fn` to convert these text names into high-dimensional vectors (embeddings) and saves them as a temporary property (`e.embedding`) on each node in Neo4j.
-
-#### 2. K-Nearest Neighbors (KNN) Graph
-Instead of comparing every entity to every other entity (which is $O(n^2)$ and slow), it uses the **GDS KNN algorithm**.
-* **Virtual Projection:** It creates a temporary graph projection in memory.
-* **Neighbor Search:** It finds the $K$ most similar neighbors for each entity based on vector distance.
-* **Edge Creation:** If the similarity is above a threshold (default **0.85**), it draws a `SIMILAR` relationship between them.
-
-
-
-#### 3. Weakly Connected Components (WCC)
-Once the similarity edges are drawn, the code runs the **WCC algorithm**. This groups nodes into "islands" or clusters where every node in a cluster is reachable from any other node via the `SIMILAR` relationships. These clusters are treated as **candidate merge groups**.
-
-#### 4. Word-Distance (Levenshtein) Filtering
-To reduce "hallucinations" from the vector embeddings (where words might be semantically close but represent different things), the code applies a secondary string-matching filter.
-* **Pairwise Check:** It looks at pairs within each WCC group.
-* **Edit Distance:** It calculates the Levenshtein distance.
-* **Pruning:** If the names are too different (e.g., "Apple" vs. "Apply"), the connection is severed. This splits large, loose clusters into smaller, more reliable sub-groups.
-
-
-
-#### 5. LLM Evaluation
-The surviving groups are sent to an LLM for a "human-like" final check.
-* **Contextual Logic:** The LLM receives a prompt with a list of names (e.g., `["SVB", "Silicon Valley Bank"]`).
-* **Decision:** It decides if they are truly the same (`should_merge: true`).
-* **Canonicalization:** It selects a **canonical name** to keep (the cleanest/most official version).
-* **Concurrency Control:** It uses an `asyncio.Semaphore` to limit parallel LLM calls, preventing API rate-limiting.
-
-#### 6. Graph Merging (The "Apply" Phase)
-For every group the LLM approves, the `_apply_merge` method performs the "surgery" in Neo4j:
-* **Redirect Relationships:** It moves all incoming/outgoing edges (like `:MENTIONS` or `:RELATED_TO`) from the "duplicate" nodes to the "canonical" node.
-* **Deletion:** It deletes the duplicate nodes.
-* **Cleanup:** Finally, it removes the temporary `embedding` properties and the `SIMILAR` relationships to leave the database clean.
-
-
-
-## Chunking Strategies
-
-| Strategy | How it splits | Best for |
+| | Global Retriever | Local Retriever |
 |---|---|---|
-| `sentence` | NLTK sentence boundaries | Clean prose |
-| `token` | tiktoken token count | Token-budget control |
-| `character` | Raw character count | Simple splitting |
-| `recursive` | `\n\n` → `\n` → `.` → ` ` hierarchy | General purpose (default) |
-| `semantic` | Embedding similarity between sentences | Preserving topic coherence |
-| `propositional` | LLM → atomic facts → semantic grouping | Maximum information density |
-
-
-
-## Key Dependencies
-
-| Package | Purpose |
-|---|---|
-| `neo4j` | Neo4j Python driver |
-| `graphdatascience` | Neo4j GDS client (Louvain, Leiden, KNN, WCC) |
-| `openai` / `groq` | LLM API clients |
-| `sentence-transformers` | Local embeddings |
-| `langchain-text-splitters` | Chunking strategies |
-| `langchain-huggingface` | HuggingFace embeddings for semantic chunking |
-| `pydantic` | Configuration validation |
-| `PyPDF2` | PDF text extraction |
-| `python-Levenshtein` | String distance for entity resolution |
+| **Query type** | Broad / thematic | Specific / entity-focused |
+| **Data source** | Community summaries | Entity embeddings + raw chunks |
+| **Graph traversal** | None (operates on summaries) | N-hop subgraph expansion |
+| **Grounding** | LLM-written abstractions | Original source passages |
+| **Example query** | *"What are the main themes?"* | *"What did Entity X do?"* |
+| **Pattern** | Map-Reduce over batches | Embedding lookup + subgraph walk |
