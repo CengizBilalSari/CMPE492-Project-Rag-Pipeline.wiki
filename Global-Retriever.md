@@ -8,11 +8,12 @@ The Global Retriever answers **broad, thematic queries** that require synthesizi
 
 ```
 All Community Summaries (Neo4j)
+(In Microsoft GraphRag it is all, I put k parameter (first k similar) to it since it consumes so much API call.)
          │
          ▼
   ┌─────────────────┐
   │  Batch into     │  Group summaries into token-limited batches
-  │  token-limited  │  (avoids overflowing LLM context window)
+  │  token-limited  │  
   │  batches        │
   └──────┬──────────┘
          │  (parallel)
@@ -50,7 +51,5 @@ Answer the query. Return JSON:
 All batches are processed concurrently, controlled by `asyncio.Semaphore(max_concurrency)`.
 
 **4. Scoring & filtering** — each LLM response is parsed. Batches with `importance_score = 0` (meaning the summaries were irrelevant to the query) are discarded. The rest are ranked by score and the **top-K** are kept.
-
-**Design choice:** The importance score is a cheap self-assessment by the LLM — it lets the system filter out irrelevant community clusters without an extra retrieval step. This is the core innovation of the Map-Reduce approach.
 
 **5. REDUCE phase** — the surviving intermediate answers are sent together in one final LLM call, which synthesizes them into a single coherent answer. If only one result survived, the reduce call is skipped.
