@@ -14,6 +14,8 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Microsoft GraphRAG](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Microsoft-GraphRAG)
 - [Evaluation Framework](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Evaluation-Framework)
 - [Community Based Graph Generation for GraphRag](Community-Based-Graph-Generation-for-GraphRag)
+- [Global Retriever](Global-Retriever)
+- [Local Retriever](Local-Retriever)
 
 ## Google Cloud
 - [Vertex Ai usage](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Vertex-Ai-usage-with-GCP)
