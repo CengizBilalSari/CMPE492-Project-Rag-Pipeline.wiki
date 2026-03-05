@@ -1,6 +1,6 @@
 # GraphRAG Pipeline — Knowledge Graph Generation
 
-A modular Python pipeline that transforms unstructured documents (PDF/TXT) into a structured **knowledge graph** stored in Neo4j, and then answers queries through two retrieval strategies: **Global** and **Local**.
+A modular Python pipeline that transforms unstructured documents (PDF/TXT) into a structured **knowledge graph** stored in Neo4j, and then answers queries through two retrieval strategies: **Global** and **Local**. (Other ones will be added.)
 
 ---
 
@@ -57,7 +57,7 @@ We support 6 strategies and the user picks one via `config.yaml`:
 | `semantic` | Embedding similarity between adjacent sentences | Preserving topic coherence |
 | `propositional` | LLM decomposes text into atomic facts, then groups them semantically | Maximum information density |
 
-**Design choice:** `recursive` is the default because it respects natural text boundaries (paragraphs first, then sentences, then words) without requiring an LLM or embeddings, making it fast and cost-free.
+*** `recursive` is the default because it respects natural text boundaries (paragraphs first, then sentences, then words) without requiring an LLM or embeddings.
 
 ---
 
@@ -103,12 +103,11 @@ It runs as a **4-stage pipeline**, each stage progressively narrowing down candi
 #### Stage 1 — Embedding
 All entity names are converted to vectors using a local sentence-transformer model (`all-MiniLM-L6-v2`). Embeddings capture **semantic similarity** (e.g. abbreviations, paraphrases). These are stored temporarily on each Neo4j node.
 
-**Design choice:** A local free model is used here — no API cost for this step.
+**A local free model is used here — no API cost for this step.**
 
 #### Stage 2 — K-Nearest Neighbors (KNN) via Neo4j GDS
 Instead of comparing every entity pair ($O(n^2)$), the **GDS KNN algorithm** is run server-side in Neo4j. It finds the top-K most similar neighbors per entity via vector distance and draws a `SIMILAR` relationship between pairs exceeding a similarity threshold (default **0.85**).
 
-**Design choice:** Running KNN inside Neo4j (not in Python) scales to large graphs efficiently and avoids loading all embeddings into memory.
 
 #### Stage 3 — Weakly Connected Components (WCC)
 The **WCC algorithm** (also via GDS) groups entities into clusters connected by `SIMILAR` edges. Each cluster is a **candidate group** for merging.
@@ -120,18 +119,6 @@ Embeddings can be noisy — semantically similar vectors don't always mean the s
 **4a. Number-regex guard (`_safe_to_merge`)**
 
 Before any string-distance calculation, a regex extracts all numbers (including decimals) from both entity names:
-
-```python
-def _numbers_in(text: str) -> set[str]:
-    return set(re.findall(r'\d+(?:[.,]\d+)?', text))
-
-def _safe_to_merge(a: str, b: str) -> bool:
-    nums_a = _numbers_in(a)
-    nums_b = _numbers_in(b)
-    if nums_a and nums_b and nums_a != nums_b:
-        return False   # different numbers → block merge
-    return True
-```
 
 If both names contain numbers but those numbers differ, the pair is **immediately blocked** — no Levenshtein check needed.
 
@@ -146,10 +133,9 @@ Surviving groups are sent to the LLM with a prompt like:
 *"Are `['SVB', 'Silicon Valley Bank']` the same entity?"*  
 The LLM decides whether to merge (`should_merge: true`) and picks a **canonical name** — the cleanest or most complete form.
 
-**Design choice:** LLM is only called after 3 cheap filters reduce the candidate set, keeping costs low while leveraging LLM reasoning for the hard cases.
 
 #### Stage 6 — Graph Merging (Apply Phase)
-For approved merges: all relationships from duplicate nodes are **redirected** to the canonical node, then duplicates are deleted. Temporary embeddings and `SIMILAR` edges are cleaned up.
+For approved merges: all relationships from duplicate nodes are **redirected** to the canonical node, then duplicates are deleted.
 
 ---
 
