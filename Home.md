@@ -7,6 +7,7 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [A foundation model for clinician centered drug repurposing](A-foundation-model-for-clinician-centered-drug-repurposing)
 - [Harvard Dataset Graph Analysis](Harvard-Dataset-Graph-Analysis)
 - [MedReason Eliciting Factual Medical Reasoning Steps in LLMs via Knowledge Graphs](MedReason-Eliciting-Factual-Medical-Reasoning-Steps-in-LLMs-via-Knowledge-Graphs)
+- [An Approach to the Hybrid Medical GraphRag](Hybrid-Medical-Graphrag)
 
 
 ## RAG System
