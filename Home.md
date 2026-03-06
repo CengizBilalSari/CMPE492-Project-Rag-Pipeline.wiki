@@ -16,6 +16,7 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Community Based Graph Generation for GraphRag](Community-Based-Graph-Generation-for-GraphRag)
 - [Global Retriever](Global-Retriever)
 - [Local Retriever](Local-Retriever)
+- [LazyGraphRAG](Lazy-Graph-Rag)
 
 ## Google Cloud
 - [Vertex Ai usage](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Vertex-Ai-usage-with-GCP)
