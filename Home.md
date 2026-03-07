@@ -20,4 +20,4 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 
 ## Google Cloud
 - [Vertex Ai usage](https://github.com/CengizBilalSari/CMPE492-Project-Rag-Pipeline/wiki/Vertex-Ai-usage-with-GCP)
-
+- [Rate Limits for Vertex AI models](Rate-Limits-for-Vertex-AI-models)
