@@ -32,7 +32,7 @@ We have medqa_cleaned.csv
 
 The plan:
 
-1. **Select a medical corpus** — Pick 5-10 medical documents (textbook chapters, clinical guidelines, or PubMed papers) that cover the topics in MedQA
+1. **Select a medical corpus** — Pick 5-10 medical documents (textbook chapters, clinical guidelines, or PubMed papers) that cover the topics in MedQA ( MEDQA REPO has source files)
 2. **Index once** with both graph_generation.py (there are different pipelines for lazy one etc.)
 3. **Select questions (determine the size)** from MedQA that are answerable from your corpus
 4. **Run all 5 retrieval approaches** on the same questions
