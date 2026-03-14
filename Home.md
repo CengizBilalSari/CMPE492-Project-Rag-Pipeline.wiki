@@ -23,5 +23,7 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Rate Limits for Vertex AI models](Rate-Limits-for-Vertex-AI-models)
 - [Local Models](Local-Models)
 
+## Project Plan
 
-[Project Path](Project-Path)
+- [Project Path](Project-Path)
+- [Project Plan](Project-Plan)
