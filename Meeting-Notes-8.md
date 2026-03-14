@@ -22,7 +22,7 @@
 ## ✅ Action Items
 
 * **Burak**: 
-    * Search on [mteb](https://github.com/embeddings-benchmark/mteb) and [medqa](https://github.com/jind11/MedQA), what does mteb do, look at their source unstructured files, if we have source txt or pdf (etc.) files and also question dataset for them, we can sample some files and questions for those files and build on evaluation framework on those files. Put the appropriate questions and Source files into the repo.
+    * Search on [mteb](https://github.com/embeddings-benchmark/mteb) and [medqa](https://github.com/jind11/MedQA), what does mteb do, look at their source unstructured files, if we have source txt or pdf (etc.) files and also question dataset for them, we can sample some files and questions for those files and build on evaluation framework on those files. Put the appropriate questions and Source files into the repo. ( You can edit the evaluation framework if needed)
 * **Cengiz**: 
     * The pipeline can be broken at any step, try to make it more modular, we should be able to continue from the any step in the pipeline (at least some kind of modularity).
     * Try the LLMs that Eren put to Lightning for graph generation and retrieve, check their latency and concurrency.
