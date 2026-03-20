@@ -12,6 +12,16 @@ The repository now contains curated MedQA source textbooks and a classified ques
 Indexing the textbooks is taking a significant amount of time even with Lightning AI — it seems like we may end up using the OpenAI API for this. Should we align on that approach before proceeding further?
 
 # Cengiz Bilal Sarı
+### Modularity of the Pipeline
+I arranged the pipeline in a way that it can be re-runnable. At each step it first checks whether the step is done, or partially done.
+-Chunking -> Extraction -> Resolution -> Embedding -> Communities -> Summaries.
+It checks whether chunks have been extracted. Then, for the chunks that do not have associated entities, it performs extraction. After that, it carries out entity resolution, generates embeddings for entities that do not already have them, and finally summarizes the communities that lack summaries.
+So we can run it again and again without a problem for the most of the parts for graph generation.
+### Lightning AI
+I created the scripts for  Lightning AI,then I dockerized it too since there are problems about Linux distribution, we are able to create VM, put vLLM and run it, but we could not understand completely the credit logic, it says 31 hours for L4 but it is getting lower and lower rapidly even though we do not use it much.
+We could not increase concurrency much, it could not give answers when sending parallel questions, maybe there is an arrangment for that I am not sure.
 
-
+## Open questions
+- We are not sure about experiment setup, with the explanation of the all of the things in this document, what do you think about graph generation, and search set-up?
+- Next week we will go with the experiment set-up and midterm report.
 # Yüksel Eren Şen
