@@ -48,3 +48,6 @@ We discussed the software architecture of the project, covering both backend and
 ---
  
 ## ✅ Action Items
+* Changing the code structure to backend frontend , providing  the requirements of the dashboard 
+* Connection of endpoints to UI
+* Having a machine to deploy the system
