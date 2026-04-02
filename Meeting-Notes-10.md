@@ -18,7 +18,6 @@
 ### 1. 📄 Midterm Report Review
  
 We went over the midterm report together. The overall structure and content were evaluated.
----
  
 ### 2. 🗓️ Project Roadmap for Upcoming Weeks
  
