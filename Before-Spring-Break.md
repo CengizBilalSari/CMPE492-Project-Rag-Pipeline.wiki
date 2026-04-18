@@ -7,6 +7,7 @@ You can crete different chat base and they will see different documents.
 - We have two backend one for evaluator one for graph generation.
 - Postgresql container is used for the tables, documents are stored in local.
 - We added seed community feature to support addition of documents to chat base incrementally (testing of it is a bit hard, we will focus on this more)
+- We deleted lazygraphrag button for now (since this is the only one that needs different graph).
 
 Evaluation:
 - Added how many questions per document parameter.
@@ -16,6 +17,8 @@ Evaluation:
 - User can see the details of evaluation , created time, for which document etc.
 
 
+What you should do to use:
+- The steps to do are explained on README you can read that.
 
 
 What we will do:
