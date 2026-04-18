@@ -19,7 +19,7 @@ Evaluation:
 
 What you should do to use:
 - The steps to do are explained on README you can read that.
-
+- You should use openai as llm (when we use lmstudio we enter the machine remotely, check the model, check the status etc, we will make it more stable but for now you should go with openaikey)
 
 What we will do:
 - Actually we did not do testing and looking at the pipeline deeply, there might be lots of issues or unneccessary codes, bad prompts etc etc.
