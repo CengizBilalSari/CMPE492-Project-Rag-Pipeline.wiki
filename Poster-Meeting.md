@@ -1,0 +1,13 @@
+- Introduction Rag neden yetersiz ve GraphRag Rag, Microsoftun ne sunduğu, biraz knowledge graphlardan da bahsedilebilir.
+- Graphrag pipeline ın steplerinden bahsedilir
+- Methodology kısmına llm entegrasyonlarının neler ile yapıldığı yazılabilir ( lm studio, ollama, etc), değiştirdiğimiz parametreler verilir.
+- Sektörden gelenlere karşı ,, rag ın sektördeki kullanımı ve yetersizliği, product seviyesinde olmaması.
+- graph generation pipeline ve evaluation pipeline ortada olacak.
+- methodology kısmında benchmarkı yaptığımız dataset kullan.
+- Retrieval-Augmented Generation Systems optimizations and evaluations
+- future work ve entegrasyon kısmında entegrasyondan da bahsedilebilir.
+- benchmark için sağlam bir 150 sayfalık vs bir set bulup 2 kez runlanacak hale getirilmesi, bunu perşembe uygun olup olmayacağını konuşup ( birkaç örnek bulunup runlama testi (tam runlamadan biraz runlayıp, uygun olabileceğini düşündüğümüz 2 set getirelim karşılaştırılıp onu runlayalım.)
+
+- Benchmark kısmında 2-3 farklı gerçekten işime yarayacak ufak bir runlama testi yapılmış (unslothg emma + oopenai )dataset bulma
+- Introduction ,  problem definition, methodology future work 
+- Graph generation evaluation pipeline diyagramları, references
