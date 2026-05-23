@@ -32,3 +32,7 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Spring Break](Spring-Break)
 - [Poster Ideas](Poster-Ideas)
 - [Poster Meeting](Poster-Meeting)
+
+## Explanation Of Structures
+- [Graph](Graph)
+
