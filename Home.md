@@ -38,4 +38,4 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Retrievers](Retrievers)
 - [Evaluation](Evaluation)
 - [General Flows](General-Flows)
-
+- [Architecture Diagrams](Architecture-Diagrams)
