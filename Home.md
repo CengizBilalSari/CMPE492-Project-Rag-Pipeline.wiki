@@ -39,3 +39,4 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Evaluation](Evaluation)
 - [General Flows](General-Flows)
 - [Architecture Diagrams](Architecture-Diagrams)
+- [Poster Text](Poster-Text-Eren)
