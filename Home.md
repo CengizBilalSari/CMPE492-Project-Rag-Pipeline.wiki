@@ -41,3 +41,6 @@ Welcome to the CMPE492-Project-Rag-Pipeline wiki!
 - [Architecture Diagrams](Architecture-Diagrams)
 - [Poster Text](Poster-Text-Eren)
 - [Benchmark Dataset](Benchmark-Dataset)
+
+## Diagrams
+[ER Diagram](ER-Diagram)
